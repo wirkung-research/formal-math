@@ -1,0 +1,30 @@
+/- Copyright (c) 2026 David Tom Foss. All rights reserved. -/
+import TR14
+#print axioms TR14.Rec_q2_n24_k7_d6.record_q2_n24_k7_d6
+#print axioms TR14.Rec_q3_n22_k5_d7.record_q3_n22_k5_d7
+#print axioms TR14.Rec_ea_q2_n12_k5_c1_d4.record_ea_q2_n12_k5_c1_d4
+#print axioms TR14.Rec_ea_q2_n14_k6_c3_d5.record_ea_q2_n14_k6_c3_d5
+#print axioms TR14.Rec_ea_q2_n14_k3_c3_d6.record_ea_q2_n14_k3_c3_d6
+#print axioms TR14.Rec_ea_q2_n14_k4_c4_d6.record_ea_q2_n14_k4_c4_d6
+#print axioms TR14.Rec_ea_q2_n16_k3_c2_d6.record_ea_q2_n16_k3_c2_d6
+#print axioms TR14.Rec_ea_q2_n18_k3_c1_d6.record_ea_q2_n18_k3_c1_d6
+#print axioms TR14.Rec_ea_q2_n20_k5_c4_d7.record_ea_q2_n20_k5_c4_d7
+#print axioms TR14.Rec_ea_q3_n16_k3_c2_d7.record_ea_q3_n16_k3_c2_d7
+#print axioms TR14.Rec_ea_q3_n22_k6_c1_d7.record_ea_q3_n22_k6_c1_d7
+#print axioms TR14.Rec_q2_n36_k5_d9.record_q2_n36_k5_d9_algebraic
+#print axioms TR14.Rec_q3_n25_k2_d9.record_q3_n25_k2_d9_algebraic
+#print axioms TR14.Rec_q3_n26_k1_d10.record_q3_n26_k1_d10_algebraic
+#print axioms TR14.Rec_q3_n32_k7_d9.record_q3_n32_k7_d9_algebraic
+#print axioms TR14.Rec_q3_n33_k8_d9.record_q3_n33_k8_d9_algebraic
+#print axioms TR14.Rec_q3_n36_k4_d11.record_q3_n36_k4_d11_algebraic
+#print axioms TR14.Rec_ea_q2_n24_k2_c1_d8.record_ea_q2_n24_k2_c1_d8_algebraic
+#print axioms TR14.Rec_ea_q2_n16_k3_c3_d7.record_ea_q2_n16_k3_c3_d7_algebraic
+#print axioms TR14.Rec_ea_q2_n16_k4_c2_d6.record_ea_q2_n16_k4_c2_d6_algebraic
+#print axioms TR14.Rec_ea_q2_n16_k4_c4_d7.record_ea_q2_n16_k4_c4_d7_algebraic
+#print axioms TR14.Rec_ea_q2_n12_k3_c3_d6.record_ea_q2_n12_k3_c3_d6
+#print axioms TR14.Propagated.prop_q2_n25_k7_d6
+#print axioms TR14.Propagated.prop_ea_q2_n23_k7_c1_d6
+#print axioms TR14.Propagated.prop_ea_q2_n22_k7_c2_d6
+#print axioms TR14.Propagated.prop_ea_q2_n11_k5_c2_d4
+#print axioms TR14.Propagated.prop_ea_q2_n10_k5_c3_d4
+#print axioms TR14.Propagated.prop_ea_q2_n17_k3_c2_d6

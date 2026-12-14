@@ -1,0 +1,6 @@
+name = "WirkungStabilizerRankT5"
+version = "0.1.0"
+defaultTargets = ["WirkungStabilizerRankT5"]
+
+[[lean_lib]]
+name = "WirkungStabilizerRankT5"

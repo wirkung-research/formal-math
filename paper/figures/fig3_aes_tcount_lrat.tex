@@ -1,0 +1,31 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+  \node[anchor=west,font=\sffamily\bfseries,text=bluep] at (0,0) {AES byte circuits};
+  \node[anchor=west,font=\sffamily\bfseries,text=bluep] at (10.35,0) {LRAT-NZ refutations};
+  \draw[silv] (0,-.29)--(9.63,-.29) (10.35,-.29)--(16.30,-.29);
+  \node[anchor=west,text=muted,font=\sffamily\footnotesize] at (0,-.62) {Temporary AND with measurement};
+  \foreach \n/\label/\y in {128/BP32/-1.13,136/BP34 depth 4/-1.65,132/TR17 Gidney/-2.17} {
+    \node[anchor=west] at (0,\y) {\label};
+    \draw[main] (3.29,\y)--({3.29+(\n-120)*.065},\y);
+    \fill[bluep] ({3.29+(\n-120)*.065},\y) circle (2.8pt);
+    \node[anchor=west,text=bluep] at ({3.46+(\n-120)*.065},\y){\n};}
+  \node[anchor=west,text=muted,font=\sffamily\footnotesize] at (0,-2.74) {Unitary phase certificates};
+  \foreach \n/\label/\y in {194/TR15/-3.23,191/TR17/-3.75,199/TR17 depth 7/-4.27} {
+    \node[anchor=west] at (0,\y) {\label};
+    \draw[pulse] (3.29,\y)--({3.29+(\n-120)*.065},\y);
+    \fill[rust] ({3.29+(\n-120)*.065},\y) circle (2.8pt);
+    \node[anchor=west,text=rust] at ({3.46+(\n-120)*.065},\y){\n};}
+  \draw[silv] (3.29,-4.73)--(8.49,-4.73);
+  \foreach \n in {120,140,160,180,200}{
+    \draw[silv] ({3.29+(\n-120)*.065},-4.70)--({3.29+(\n-120)*.065},-4.83);
+    \node[font=\sffamily\footnotesize,anchor=north] at ({3.29+(\n-120)*.065},-4.88){\n};}
+  \node[anchor=west,font=\sffamily\footnotesize,text=muted] at (.03,-5.08) {$T$ gates};
+  \foreach \y/\t/\s in {-.88/Database and trace/{numbered clauses and hints},-2.35/Boolean checker/{accepted empty clause},-3.82/Soundness theorem/{every valuation is excluded}}{
+    \fill[bluep] (10.47,\y) circle (2.5pt);
+    \node[anchor=west,font=\sffamily\bfseries\small] at (10.85,\y) {\t};
+    \node[anchor=west] at (10.85,{\y-.44}) {\s};}
+  \draw[main,arr] (10.47,-1.12)--(10.47,-2.07);
+  \draw[main,arr] (10.47,-2.59)--(10.47,-3.54);
+\end{tikzpicture}
+\end{document}

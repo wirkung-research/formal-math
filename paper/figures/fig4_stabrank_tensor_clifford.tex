@@ -1,0 +1,27 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+  \node[anchor=west,text=bluep,font=\sffamily\bfseries] at (0,0) {Exact amplitudes};
+  \node[anchor=west,text=bluep,font=\sffamily\bfseries] at (8.06,0) {Change of Clifford frame};
+  \draw[silv] (0,-.3)--(7.21,-.3) (8.06,-.3)--(16.05,-.3);
+  \node[anchor=west,text=muted] at (0,-.77) {Target};
+  \node[text=muted] at (3.63,-.77) {Terms};
+  \node[text=muted] at (6.0,-.77) {Inputs};
+  \foreach \t/\m/\n/\y in {$T^{\otimes 3}$/3/8/-1.48,$\mathrm{Cat}_{6}$/3/64/-2.12,$T^{\otimes 7}$/9/128/-2.76,$\mathrm{Cat}_{10}$/9/{1\,024}/-3.40}{
+    \node[anchor=west] at (0,\y){\t};
+    \node at (3.63,\y){\m}; \node at (6.0,\y){$\n$};}
+  \node (a) at (9.13,-1.22) {$v_i$};
+  \node (b) at (14.84,-1.22) {$v_{i+1}$};
+  \node (c) at (9.13,-3.49) {$P_i v_i$};
+  \node (d) at (14.84,-3.49) {$P_{i+1} v_{i+1}$};
+  \draw[main,arr] (a.east)--node[above=3pt]{$T_i$}(b.west);
+  \draw[main,arr] (c.east)--node[below=2pt]{$T'_i$}(d.west);
+  \draw[pulse,arr] (a.south)--node[left=3pt]{$P_i$}(c.north);
+  \draw[pulse,arr] (b.south)--node[right=3pt]{$P_{i+1}$}(d.north);
+  \draw[silv] (0,-4.28)--(16.05,-4.28);
+  \node[anchor=west] at (0,-4.79) {TR12 tensor lift, Brent-47 seed one};
+  \node[anchor=west] at (8.06,-4.79) {TR19 transport, $15\,625$ bands};
+  \node[anchor=west] at (0,-5.30) {$\operatorname{rank}J=2\,117,\quad \operatorname{rank}[J\mid r]=2\,118$.};
+  \node[anchor=west] at (8.06,-5.30) {$P_0=P_{15\,625}=1$ identifies the two endpoints.};
+\end{tikzpicture}
+\end{document}

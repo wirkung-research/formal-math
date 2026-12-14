@@ -1,0 +1,6 @@
+name = "wirkung_mm444_obstructions"
+version = "0.1.0"
+defaultTargets = ["WirkungMM444Obstructions"]
+
+[[lean_lib]]
+name = "WirkungMM444Obstructions"

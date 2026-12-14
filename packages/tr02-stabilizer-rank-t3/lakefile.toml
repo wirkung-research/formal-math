@@ -1,0 +1,6 @@
+name = "wirkung-tr02-stabilizer-rank-t3"
+version = "0.1.0"
+defaultTargets = ["WirkungStabilizerRankT3"]
+
+[[lean_lib]]
+name = "WirkungStabilizerRankT3"

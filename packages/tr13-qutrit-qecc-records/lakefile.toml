@@ -1,0 +1,6 @@
+name = "wirkung-qutrit-qecc-records"
+version = "1.0.0"
+defaultTargets = ["WirkungQutritQECCRecords"]
+
+[[lean_lib]]
+name = "WirkungQutritQECCRecords"

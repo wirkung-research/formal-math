@@ -1,0 +1,1192 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage[margin=0.58in,top=0.50in,bottom=0.48in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,microtype,graphicx}
+\usepackage[section]{placeins}
+\usepackage{xcolor,listings}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\raggedbottom
+\linespread{1.18}
+\definecolor{inkblue}{HTML}{174F83}
+\definecolor{rulegray}{HTML}{BAC5CD}
+\hypersetup{pdftitle={Wirkung Formal Mathematics: Kernel Replay, Exact Certificates, and Phase-Seam Transport},pdfauthor={David Tom Foss},pdfsubject={Constructive mathematics and proof certificates in Lean 4.36.0},bookmarksnumbered=true}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt plus .6pt}
+\setlength{\footskip}{17pt}
+\setlength{\headheight}{11pt}
+\setlength{\headsep}{8pt}
+\makeatletter
+\newcommand{\runningtopic}{Exact certificates}
+\def\ps@wirkung{\def\@oddhead{\small\sffamily\color{inkblue}Wirkung Formal Mathematics\hfil\normalfont\small\itshape\runningtopic}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\normalfont\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-8pt plus -2pt minus -1pt}{8pt}{\normalfont\Large\bfseries\raggedright}}
+\makeatother
+\newcommand{\topic}[1]{\clearpage\renewcommand{\runningtopic}{#1}}
+\DeclareRobustCommand{\id}[1]{\mbox{\normalfont\ttfamily\small\detokenize{#1}}}
+\newcommand{\field}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cat}{\mathrm{Cat}}
+\newcommand{\ax}{\operatorname{Ax}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\para}[1]{\par\smallskip\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\wherein}[1]{\par\smallskip{\raggedright\small\noindent{\sffamily\color{inkblue}Source\enspace}#1\par}}
+\newcommand{\plate}[3]{\begin{figure}[htbp]\centering
+  \includegraphics[width=.94\linewidth]{figures/#1.pdf}
+  \caption{#2}\label{#3}\end{figure}}
+\lstnewenvironment{lean}{\lstset{basicstyle=\ttfamily\fontsize{8.8}{11.8}\selectfont,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=6pt,belowskip=5pt,
+  frame=l,framerule=.6pt,rulecolor=\color{rulegray},framesep=5pt,xleftmargin=11pt,
+  literate={∀}{{$\forall$}}1 {→}{{$\to$}}1 {≤}{{$\leq$}}1 {≥}{{$\geq$}}1 {∧}{{$\land$}}1
+  {∨}{{$\lor$}}1 {≠}{{$\ne$}}1 {σ}{{$\sigma$}}1 {×}{{$\times$}}1}}{}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\title[Wirkung Formal Mathematics]{Wirkung Formal Mathematics\\
+  Kernel Replay, Exact Certificates, and Phase-Seam Transport}
+\author{David Tom Foss}
+\address{Wirkung Inc., \texttt{wirku.ng}}
+\email{david@wirku.ng}
+\date{December 14, 2026}
+\begin{document}
+\begin{abstract}
+A calculation can produce a candidate decomposition, a clause trace, or an integer
+change of coordinates. Each calls for a different proof. We describe these proofs
+in seventeen standalone Lean~4.36.0 packages, with 33,906 source declarations and
+292 named axiom audits. A separation theorem identifies the precise step at which
+a numerical or external verdict acquires a replayable mathematical meaning.
+Four transformations then carry proofs between Boolean circuits, finite fields,
+clause databases, cyclotomic amplitudes, and integer recurrences. In particular,
+a Horner bound controls every prefix of a triangular phase seam, and a change of
+Clifford frame transports an exact stabilizer expansion. The catalog binds the
+statements to 431 source files by a single SHA-256 tree root.
+\end{abstract}
+\maketitle
+\pagestyle{wirkung}
+\section{What a certificate establishes}\label{sec:intro}
+
+Consider a list of nine stabilizer terms for a ten-qubit state. The list specifies
+1,024 amplitude equations. An evaluator over $\Z[\zeta_8]$ can check all of them,
+including the vanishing amplitudes on odd inputs. A shorter decomposition, if it
+exists, would satisfy a different system of equations. This is the distinction
+between constructing a point in a space of representations and excluding every
+point in a smaller space. Both operations occur in the corpus, sometimes in
+different packages for the same state.
+
+A second example runs in the opposite direction. An arithmetic circuit acts on
+all four-word inputs to a ChaCha quarter-round. Recovering the input by undoing
+each addition, exclusive-or, and rotation proves a $2^{128}$-point identity
+without enumerating the domain. Here the witness is an inverse program together
+with an equation in four free variables. Its size follows the round description.
+These two proofs illustrate why a count of checked inputs, by itself, says little
+about the kind of theorem a formal development has established.
+
+\begin{definition}[Certificate interface]\label{def:cert}
+For a family of instances $d:D$, let $W(d)$ be a type of witnesses,
+$C_d:W(d)\to\mathrm{Bool}$ a checker, and $P(d)$ the proposition of interest.
+A soundness term has type
+\[
+             s:\prod_{d:D}\prod_{w:W(d)}(C_d(w)=\mathrm{true})\to P(d).
+\]
+A witness $w$ becomes evidence for $P(d)$ by application to an equality proof.
+A directly proved identity uses the ordinary equality eliminator in the same role.
+\end{definition}
+
+The type of $P$ fixes the interpretation. For a table it can be pointwise
+agreement on a finite domain. For a clause database it can exclude a satisfying
+valuation. For a recurrence it can express recovery, with the input length as
+a hypothesis. Even when two witnesses are represented by identical arrays of
+integers, changing $P$ changes the mathematical obligation.
+
+A sharp obstruction already occurs for storage. Seven channels with 4,096
+possible values each have $2^{84}$ joint states. A 63-bit observation has
+$2^{63}$ values. Some observed value therefore has at least $2^{21}$ preimages,
+even if encoding is chosen freely. Yet one can recover a specified channel
+exactly from a superposition on disjoint supports. The claims concern different
+observations of the same kind of data. TR01 expresses the former by a finite
+pigeonhole theorem and the latter by an identity of projection functions.
+
+\para{Reading the corpus}
+Section~\ref{sec:kernel} formulates the replay theorem.
+Table~\ref{tab:inventory} identifies the packages and Figure~\ref{fig:genus}
+locates them in four mathematical genera. Sections~\ref{sec:m1},
+\ref{sec:m2}, \ref{sec:m3}, and~\ref{sec:m4} give the four transformations.
+A declaration name labels a result in the distributed sources. Propositions
+proved in the text describe how those interfaces compose. This convention
+matters when a source theorem concerns a concrete list and its transformation
+is stated for a parameterized family.
+
+\topic{Kernel replay}
+\section{Kernel soundness and the structural obstruction}\label{sec:kernel}
+
+Fix the typing rules and primitive reductions of Lean~4.36.0. Write
+$\ax(t:P)$ for the declared axioms reachable from a proof and its statement,
+following references through declaration types and bodies as in an axiom audit.
+The allowed set for this corpus is $B=\{\id{propext},\id{Quot.sound}\}$.
+For an empty-budget audit take $B=\varnothing$. A strict \id{Init} profile
+adds package declarations to Lean's foundation. TR03's \id{Ascon.lean} and
+\id{KeccakChi5.lean} also import the bundled \id{Std}. The source import
+boundary and the reachable axiom budget are distinct conditions.
+
+\begin{theorem}[Kernel Soundness \& Replay Separation]\label{thm:separation}
+Let $E$ be a well-formed closure of declarations with available bodies and a
+fixed primitive environment. Suppose $s$ has the type in Definition~\ref{def:cert}
+and a fresh kernel checks $h:C_d(w)=\mathrm{true}$.
+Then $s\,d\,w\,h:P(d)$ checks in a fresh replay of $E$. Its axiom set is
+contained in the union of the reachable axiom sets of the application
+constituents, including their types. In every interpretation sound for these
+rules and axioms, $P(d)$ holds. An unconstrained external Boolean
+verdict supplies no uniform rule from a positive verdict to $P(d)$. A proof
+using an extra axiom $a$ whose dependency is retained fails the audit
+$\ax(t:P)\subseteq B$ whenever $a\notin B$.
+\end{theorem}
+
+\begin{proof}
+Replay the dependency closure in dependency order, treating a mutual block
+as one declaration group. Variables are checked in their local contexts.
+Constants refer to earlier checked declarations or primitives. Formation,
+conversion, abstraction and application re-establish their judgments from their
+premises. In particular, applying $s$ first to $d,w$ and then to $h$ yields the
+stated type. Application introduces no axiom constant. Soundness in an
+interpretation follows by induction on the resulting typing derivation, relative
+to soundness of the primitive rules. For separation, take $D=W=\mathrm{Unit}$,
+choose the external Boolean constantly true, and set $P(*)=\mathrm{False}$.
+A uniform rule would yield a closed proof of falsehood in every such
+interpretation. Finally, $a\in\ax(t:P)$ and $a\notin B$ contradict the specified
+inclusion directly.
+\end{proof}
+
+\begin{corollary}[Structural obstruction]\label{cor:obstruct}
+Let $q:X\to O$ be a recorded observation. If $q(x_0)=q(x_1)$, $P(x_0)$,
+and $\neg P(x_1)$, no Boolean function $b:O\to\mathrm{Bool}$ can satisfy
+$b(q(x))=\mathrm{true}\ \Leftrightarrow\ P(x)$ for every $x$.
+\end{corollary}
+\begin{proof}
+The forward value at $q(x_0)$ is true by completeness. Equality transports
+it to $q(x_1)$, where soundness would give $P(x_1)$.
+\end{proof}
+
+\plate{fig1_kernel_obstruction}{Three forms of evidence at the replay boundary. An axiom declaration can type-check while its use exceeds the stated budget.}{fig:kernel}
+
+A rounded zero residual can arise from either $0$ or a nonzero exact value
+in the same rounding cell. An SMT solver can suggest a refutation, but its
+verdict alone supplies neither $h$ nor $s$. Native evaluation through
+\id{native_decide}, or an appeal to \id{Lean.ofReduceBool}, places compiler
+trust in the proof if the result is accepted through an axiom. An independently
+checked trace or an exact interval bound with a separation margin supplies the
+missing implication. Lean's reference manual describes this distinction in its
+treatment of axiom reports and proof validation \cite{leanref}.
+
+An import of Mathlib leaves the stated import closure. A retained use of
+\id{Classical.choice} exceeds $B$, and a retained \id{propext} exceeds an empty
+budget. A closed term produced by a tactic can replay even when an edited tactic
+script fails to elaborate. Likewise a real-analysis proof can replay relative
+to its own imports and axioms. Fresh kernel checking and the corpus audit test
+different conditions \cite{checker}.
+
+\topic{Inventory and provenance}
+\section{The source inventory}\label{sec:inventory}
+
+The catalog enumerates each package with its toolchain, file digests, source
+counts, default-target verification and named axiom audits \cite{catalog}.
+A file count includes its Lean audit script when present. A declaration count
+uses source declarations, including local private helpers recorded under a
+declaration keyword. Generated recursors and other constants introduced by
+elaboration have a different counting convention.
+
+\begin{table}[htbp]
+\caption{Exact catalog inventory. The last column counts named \texttt{\#print axioms} audits.}\label{tab:inventory}
+\centering\small\renewcommand{\arraystretch}{1.20}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Package & Files & Lines & Theorems & Definitions & All decl. & Audits\\
+\midrule
+\id{tr01-multilens} & 2 & 183 & 8 & 4 & 13 & 7\\
+\id{tr02-stabilizer-rank-t3} & 2 & 612 & 37 & 31 & 74 & 2\\
+\id{tr03-clean-xor-sboxes} & 7 & 634 & 95 & 69 & 170 & 22\\
+\id{tr05-kagome-rational-sos} & 2 & 271 & 13 & 19 & 38 & 7\\
+\id{tr06-constructive-rup-kernel} & 2 & 317 & 9 & 79 & 91 & 6\\
+\id{tr08-stabilizer-rank-t4} & 13 & 5,618 & 583 & 648 & 1,236 & 8\\
+\id{tr09-stabilizer-rank-t5} & 32 & 27,602 & 4,982 & 5,906 & 10,893 & 14\\
+\id{tr10-exact-stabilizer-rank-t5-t6} & 35 & 21,711 & 1,278 & 1,157 & 2,446 & 6\\
+\id{tr11-ks3d-height2-minimum-31} & 54 & 3,814 & 1,272 & 1,241 & 2,529 & 20\\
+\id{tr12-mm444-obstructions} & 176 & 14,078 & 3,059 & 4,382 & 7,454 & 25\\
+\id{tr13-qutrit-qecc-records} & 45 & 4,906 & 3,538 & 68 & 3,617 & 13\\
+\id{tr14-qecc-eaqecc-records} & 28 & 7,523 & 1,440 & 566 & 2,018 & 28\\
+\id{tr15-clean-arx-aes} & 6 & 944 & 27 & 69 & 96 & 18\\
+\id{tr16-endgames-ks-degroot-tensors-stabrank} & 7 & 2,528 & 158 & 126 & 304 & 24\\
+\id{tr17-unitary-aes191t-lrat} & 5 & 3,813 & 50 & 142 & 198 & 23\\
+\id{tr18-poly-norm-core} & 3 & 209 & 12 & 9 & 21 & 12\\
+\id{tr19-prism-phase-seam} & 12 & 51,012 & 1,357 & 1,347 & 2,708 & 57\\
+\midrule
+\textbf{17 packages} & \textbf{431} & \textbf{145,775} & \textbf{17,918} &
+\textbf{15,863} & \textbf{33,906} & \textbf{292}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\para{Declaration accounting}
+The 33,070,397 source bytes contain 17,918 \id{theorem}, 15,863 \id{def},
+48 \id{structure}, 11 \id{inductive}, 63 \id{abbrev}, 1 \id{instance}, and
+2 \id{class} declarations. The last five kinds contribute 125 declarations.
+The table counts TR16 once, regardless of its two mathematical subjects.
+
+\para{Audit accounting}
+All 17 packages record a pass for \id{lake build}, \id{leanchecker --fresh},
+and \id{leanchecker-paranoid --fresh}. The hygiene and dependency checks
+record zero \id{sorry}, zero \id{admit}, zero custom \id{axiom}, zero
+\id{Classical.choice}, zero \id{native_decide}, and zero Mathlib dependencies.
+The 292 named reports include 57 empty axiom lists across the twelve TR19
+modules. For the other sixteen packages the union recorded in each package
+is $\{\id{propext},\id{Quot.sound}\}$. Individual theorems can use a smaller set.
+
+\para{Source identity}
+For a catalog-relative path $p$ and its raw contents $b$, the leaf is
+$H(\mathtt{00}\Vert p\Vert\mathtt{00}\Vert H(b))$, with $H$ the binary SHA-256
+digest and $p$ in UTF-8. An interior node is $H(\mathtt{01}\Vert L\Vert R)$.
+An unpaired final node is doubled at its level. In catalog order this gives
+\begin{center}\id{d96acba19b3f661c82b00a059d8d5e484673c5eaa871114e1c9882f0a7bfd508}\end{center}
+Renaming a file changes its leaf even when its contents agree. The root
+identifies the Lean sources. Build configuration, binaries and proof meaning
+enter through separate checks.
+
+\topic{Four mathematical genera}
+\section{A classification by mathematical observation}\label{sec:genera}
+
+Two certificates can use different data structures to settle the same kind
+of question. A stabilizer term list and a bilinear tensor scheme both specify
+a sum of structured terms whose coordinates can be checked independently.
+Conversely, an integer list can stand for a clause, a column, or a time series.
+We classify a certificate by the operation that observes its witness and by the
+type of assertion about that observation.
+
+\begin{definition}[Genus of a certificate]
+Tag each witness occurrence by one of the four observation families below.
+Two tagged occurrences are equivalent when their tags agree.
+Projecting the four equivalence classes to package names gives an overlapping
+cover. A package that proves statements of two kinds has representatives in
+both classes.
+\end{definition}
+
+\plate{fig2_corpus_genus_map}{Genus membership by package. Eighteen memberships project to seventeen directories. Each dot refers to the package on the same column of the heading.}{fig:genus}
+
+\para{I. Tensor rank, stabilizer rank and bilinear obstructions}
+The observer expands a sum of structured columns or tensor terms. Witnesses
+produce upper bounds by evaluation. A minor, an inconsistent correction
+equation or a complete orbit exclusion can supply a lower bound or obstruct
+a lift. TR02, TR08, TR09 and TR10 work with magic states. TR12 treats matrix
+multiplication. TR16 contributes stabilizer expansions, tensor formulas and
+de Groote invariants.
+
+\para{II. Extremal combinatorics, contextuality, quantum codes and rational SOS}
+The observer tests feasibility in a finite configuration or evaluates a
+quadratic form. TR05 gives positive Gram factors. TR06 refutes a finite clause
+system. TR11 classifies finite ray sets. TR13 and TR14 compare error weight
+with symplectic constraints. TR16 tests criticality of a fixed ray arrangement.
+TR18 bounds an integer polynomial by a natural-valued norm.
+
+\para{III. Reversible arithmetic, symmetric S-boxes, ARX and verified LRAT}
+The observer acts on bits or words. It can compare two programs on a complete
+byte domain, undo a round on symbolic words, or evaluate a database under a
+valuation. The domain, the cost model and the use of measurement distinguish
+the claims of TR03, TR15 and TR17 even when their byte maps agree.
+
+\para{IV. Holographic \(H^1\) phase-seam transport and interior Clifford control}
+The observer reads a boundary value after internal coordinates or frame signs
+have changed. TR01 supplies projection, isolation and recovery identities.
+TR19 supplies finite frame data and signed transport. Section~\ref{sec:bands}
+gives the cochain interpretation of the endpoint law and the hypotheses of
+the corresponding Lean theorem.
+
+\para{A change of representation}
+On a finite domain, equality of maps is preserved by precomposition with any
+relabeling. An invertible relabeling also reflects that equality.
+For a decomposition, the coordinate change also has to preserve the admissible
+column family. Its inverse then gives the reverse rank inequality. For an exclusion, an implication sending every
+counterexample into a satisfiable instance already suffices. These three
+criteria explain which arrows in Figure~\ref{fig:maps} can be inverted.
+
+\topic{Tensor and stabilizer rank}
+\section{Exact rank and the obstruction to lifting}\label{sec:rank}
+
+Write $\zeta_8=e^{\pi i/4}$ and $T_n(x)=\zeta_8^{\wt(x)}$ on $n$ bits, suppressing the common
+normalization. A stabilizer column is supported on an affine binary space
+and has a quadratic phase there. Scaling columns absorbs a global nonzero
+normalization. With $S_n$ the allowed columns and $R$ the coefficient ring,
+the basic predicate is
+\begin{equation}\label{eq:decomp}
+ D_n(k,T)\ \equiv\
+ \exists (s_j)_{j<k}\in S_n^k,\ (c_j)_{j<k}\in R^k,\
+          \forall x<2^n,\quad T(x)=\sum_{j<k}c_js_j(x).
+\end{equation}
+The stabilizer rank $\chi(T_n)$ is the least $k$ for which $D_n(k,T_n)$ holds.
+The two quantifiers have different finite dimensions. One upper-bound
+witness specifies the columns and the coefficients before the input $x$ is
+chosen. An exclusion quantifies over every candidate family of the given size.
+
+\para{The sequence of stabilizer certificates}
+TR02's \id{t3_rank_at_least_three} excludes two columns over its characteristic-zero
+ring with $z^4=-1$. TR08's \id{stabilizerRankT4_exact} couples a four-term
+construction with exclusion of three, yielding $\chi(T_4)=4$ in its
+cyclotomic presentation. TR09 peels a five-qubit candidate along a coordinate.
+A four-term restriction of the four-qubit state enters the orbit list
+in \id{fourTermT4_mem_S4}. The resulting bounds include
+$5\le\chi(T_5)\le6$. Restriction supplies a finite classification to use at
+the next stage of exclusion. The slices
+\[
+             T_n(x,0)=T_{n-1}(x),\qquad T_n(x,1)=\zeta_8T_{n-1}(x)
+\]
+make the constraint concrete. Intersecting an affine support with a coordinate
+slice gives an affine support or the empty set. Restricting its quadratic phase
+again gives a quadratic phase. Two slice decompositions that come from one
+parent list carry the coefficients of that parent. An orbit certificate can
+therefore reject two individually valid slices that cannot arise together.
+
+TR10's predicate \id{HasStabDecomp} is the folded form of
+\eqref{eq:decomp}. Its coefficient structure contains an embedding of
+Gaussian integers and an element $\zeta_8$ whose square is $i$.
+The relation $u+\zeta_8v=0$ forces $u=v=0$ for embedded Gaussian integers.
+The final theorems also take $h\in R$ with $h\cdot 2=1$. Under these hypotheses
+their logical form, for each $n\in\{5,6\}$, is
+\[
+  D_n(6,T_n)\ \land\ \bigl(\forall k\le5,\ \neg D_n(k,T_n)\bigr).
+\]
+Thus $\chi(T_5)=\chi(T_6)=6$ for the stated stabilizer and coefficient
+model. Exactness here includes the second conjunct.
+
+\para{A mod-four lift of a binary tensor}
+For a Brent scheme let $F(u)=0$ abbreviate the equations that identify its
+trilinear coefficient table with $\langle4,4,4\rangle$. Suppose a fixed
+binary seed $u$ solves them modulo two. A lift $u+2v$ satisfies
+\[
+ F(u+2v)\equiv F(u)+2J(u)v\pmod4,\qquad
+ J(u)v=-F(u)/2\pmod2 .
+\]
+The product of two corrections already carries a factor of four. A row
+functional annihilating the columns of $J(u)$ and evaluating to one on the
+residual therefore excludes every correction. This certificate depends on the
+chosen seed. It survives a change of basis provided the residual and the
+functional are transported by the corresponding dual maps.
+
+\para{Verified range}
+TR12 treats six binary Brent-47 seeds. For each seed its 141 term-and-axis
+first-split families represent 4,620,147 labelled splits. For seed one the
+recorded basis sizes are 2,117 for the Jacobian and 2,118 after adjoining the
+residual. TR16 checks 246 de Groote split records using a cubic invariant.
+The following TR16 tensor statements exhibit term lists and test
+every structure constant in the indicated coefficient system.
+\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule Target & Coefficients & Tensor dimensions & Terms\\\midrule
+$J_3(\mathbb H)$ & $\mathbb Q$ & $15\times15\times15$ & 70\\
+$J_3(\mathbb O)$ & $\field_3$ & $27\times27\times27$ & 217\\
+Split octonions $O_s$ & $\field_2$, $\field_3$ & $8\times8\times8$ & 19, 21\\
+$\langle4,4,5\rangle$ & $\field_2$ & $16\times20\times20$ & 60\\
+\bottomrule\end{tabular*}\end{center}
+For the rectangular tensor the $16\cdot20\cdot20=6,400$ coordinates certify
+one algorithm over $\field_2$. In the lift problem, the binary table is fixed
+but the correction coefficients range freely. The rank jump upon adjoining
+the residual proves its nonmembership in the column span, even though the
+starting seed is a valid binary identity.
+
+\wherein{TR08, \id{stabilizerRankT4_exact}. TR10, \id{Main.stabilizerRankT5_exact}
+and \id{Main.stabilizerRankT6_exact}. TR12, \id{seed1_exact_brent_jacobian_rank}
+and the six \id{all141} records. TR16, \id{Track4B_DeGroot.lean} and \id{Track4B_Tensors.lean}.}
+
+\topic{Extremal witnesses}
+\section{Positive forms, ray colorings, and quantum codes}\label{sec:extreme}
+
+\para{A rational sum of squares on twelve sites}
+In TR05 a spin configuration is a word of twelve bits. The matrix entries
+are integers. The constructor \id{SOS.rank} contributes $(w+1)uu^{\mathsf T}$
+with $w\in\N$, and \id{SOS.add} adds two certified forms.
+For an integer vector $v$ given by a finite list of weighted configurations,
+a rank term contributes $(w+1)(u^{\mathsf T}v)^2$ to the quadratic form.
+Induction on the constructors gives nonnegativity, including repeated
+configurations in the list. Clearing a common denominator extends the same
+inequality to rational vectors.
+
+Each triangular face splits a configuration into three face bits and environment
+bits. Conditioning a Gram factor on an environment block preserves a positive
+outer product. The package glues the eight shifted face forms to obtain
+\[
+           4H+24I=\sum_\ell(w_\ell+1)u_\ell u_\ell^{\mathsf T}.
+\]
+Thus $\langle v,Hv\rangle\ge-6\langle v,v\rangle$ in this normalization.
+For complex rational amplitudes one applies the real quadratic form to the
+real and imaginary parts separately. The cross terms cancel by symmetry.
+The lower bound applies to every vector even if the Gram decomposition was
+first discovered by optimizing over numerical candidates.
+
+\para{A minimum and a critical arrangement}
+TR11 uses 49 projective rays from the height-two integer cube. A deletion mask
+specifies the surviving rays. A legal $010$ coloring obeys the orthogonality
+constraints on that induced system. Every set of size at most 30 has a legal
+coloring. At size 31, the uncolorable masks are precisely six distinct images
+of CK31 under the signed-coordinate symmetry group $B_3$. The theorem checks
+preservation of dot products as well as equality of masks. This supplies
+both attainment of 31 and uniqueness up to the stated symmetry.
+
+TR16 proves uncolorability for the particular Peres-33 arrangement and
+validates a coloring for each of its 33 single-ray deletions.
+Any proper subset lies in one of those deletions and inherits its coloring.
+This establishes criticality inside Peres-33. The height restriction and the
+universe of rays in the CK31 theorem specify a different extremal problem.
+
+\para{What establishes a code distance}
+For a stabilizer check matrix $H$, an error in the normalizer has zero
+syndrome. A logical error is outside the stabilizer. To certify distance $d$,
+a record can exclude logical errors of weight below $d$ and exhibit one of
+weight $d$. A pure lower bound also tests nonidentity stabilizers for small
+weight. In TR13 the pure base records are $[[26,3,9]]_3$ and $[[30,4,10]]_3$.
+The subcode and padded constructions give $[[30,3,10]]_3$ and
+$[[31,4,10]]_3$. The terminal conjunctions specify which class of errors
+the lower bound excludes.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lcll@{}}
+\toprule Code & Independent checks & Lower-bound domain in the record & Attainment\\\midrule
+$[[26,3,9]]_3$ & 23 & nonempty physical normal error & logical weight 9\\
+$[[30,4,10]]_3$ & 26 & nonempty physical normal error & logical weight 10\\
+$[[30,3,10]]_3$ & 27 & physical logical error for the subcode & logical weight 10\\
+$[[31,4,10]]_3$ & 27 & admissible error outside the stabilizer & outside weight 10\\
+\bottomrule\end{tabular*}\end{center}
+For the 30-site base, 26 independent checks leave four logical qutrits.
+Adding an independent check to the same block length drops that dimension by
+one. The upper witness for the subcode is tested against its enlarged
+stabilizer, since a logical error of the base code can change status.
+
+\para{Record strength within a package}
+TR14 carries 22 QECC/EAQECC records and six propagated codes. Its binary
+$[[24,7,6]]$ theorem includes a six-site witness and a universally quantified
+exclusion below six. The algebraic $[[36,5,9]]$ record checks rank, self-orthogonality
+and a nontrivial nine-site witness. The latter conjunction gives a distance
+upper bound by itself. Reading the quantifiers distinguishes the evidence
+supplied by these two entries. TR06 establishes infeasibility by RUP for
+Tseitin $K_4$ and the four-pigeon, three-hole system. TR18 provides the
+complementary norm inequalities developed in Section~\ref{sec:norm}.
+
+\wherein{TR05, \id{Wirkung.Kagome.kagomeLower} and \id{kagomePSD}. TR11,
+\id{height2_unique_minimum_ck31}. TR13, \id{Code30.code_30_4_10}. TR14,
+\id{record_q2_n24_k7_d6} and \id{record_q2_n36_k5_d9_algebraic}.}
+
+\topic{Reversible arithmetic}
+\section{Executable species on bits and words}\label{sec:bits}
+
+TR03 expresses the clean-XOR action as $(x,y)\mapsto(x,y\oplus S(x))$.
+The input $x$ is retained and a second application restores $y$. Its modules
+treat Ascon, Keccak-$\chi_5$, PRESENT, PRINCE and AES-$\mathrm{GF}(16)$.
+An equality of output bytes and an equality of quantum phases test different
+observations of such an implementation. For a mask $k$, the desired output
+translation contributes the Walsh character $(-1)^{k\cdot S(x)}$.
+Checking the phase for all $k$ detects a sign error invisible in a truth table.
+
+\para{A clean carry at arbitrary width}
+Let $G(a,b,c)=c\oplus((a\oplus c)\mathbin{\&}(b\oplus c))$ and
+$s=a\oplus b\oplus c$. The actual type of the gate theorem is an equality
+in $\N$. This is the form needed by the induction step in a binary adder.
+In namespace \id{TR15.Track3A_Primitives} it reads
+\begin{lean}
+theorem gidneyCarry_eq_maj (a b c : Bool) :
+    (gidneyCarry a b c).toNat * 2 + (xor (xor a b) c).toNat = a.toNat + b.toNat + c.toNat
+\end{lean}
+The eight input triples give $2[G]+[s]=[a]+[b]+[c]$, where brackets turn a
+Boolean into 0 or 1. In \id{gidneyAdd_sound_all_n} a recursive call treats the
+high words with carry $G$. Doubling its value and adding the low sum bit
+recovers $(a\bmod 2^n)+(b\bmod 2^n)+[c]$. Recomputing the carry and XORing
+it with the stored carry sets the ancilla flag to false. The arithmetic
+identity and the clean flag are separate conjuncts of the induction invariant.
+
+\para{An inverse on four words}
+In namespace \id{TR15.Track3B_ARX}, the conclusion below describes a left
+inverse. On the finite set of four 32-bit words it implies bijectivity.
+\begin{lean}
+theorem chacha_qr_bijection_universal (a b c d : BitVec 32) :
+    let (a', b', c', d') := chachaQR a b c d
+    chachaQRInv a' b' c' d' = (a, b, c, d)
+\end{lean}
+Undoing each rotation, XOR, and addition in reverse order proves the identity
+symbolically. The same package includes Threefish-256 and Speck-32 round and
+trail records. A specified trail has different quantifiers from a round inverse.
+
+\plate{fig3_aes_tcount_lrat}{AES resource records use two execution models. The right panel follows the logical steps of an LRAT-NZ refutation, whose validity is independent of the gate counts.}{fig:cost}
+
+\para{Reading a cost record}
+BP32 uses 32 ANDs at four $T$ gates each. BP34 uses 34 at depth four.
+TR15's unitary count is $56+82+56=194$. Its $\mathrm{GF}(16)$ inversion has
+$12+23+12=47$ gates. TR17 replaces the central 82 masks by 79. Its record
+pairs $56+79+56=191$ with $72+48+79=199$ for the depth-seven schedule
+and $33\cdot4=132$ for the Gidney schedule. The depth labels describe the
+implementations. The Lean conjunction checks list sizes, arithmetic and three
+coefficient tests, as detailed in Section~\ref{sec:replay}.
+
+\wherein{\id{TR15.Track3A_Primitives.gidneyCarry_eq_maj} and
+\id{TR15.Track3B_ARX.chacha_qr_bijection_universal}.}
+
+\topic{M1. Byte circuits and finite fields}
+\section{Morphism M1. From a bit slice to a field observation}\label{sec:m1}
+
+Fix the least-significant-bit-first encoding $E(b)=\sum_{j=0}^7 2^j[b_j]$.
+In TR15 the two AES circuits agree with \id{aesSbox} on \id{Fin 256}.
+A Gidney temporary AND implements a product of Boolean coordinates and its
+uncomputation restores the helper. In the byte tower, XOR is addition and
+such bit products implement multiplication over $\field_2$. The full-adder
+carry still has its integer specification from Section~\ref{sec:bits}. The
+translation uses its Boolean gates and preserves the byte observation after
+discarding a provably clean helper. For example its carry polynomial reduces to
+$c+(a+c)(b+c)=ab+ac+bc$ on Boolean inputs, using $c^2=c$ and $c+c=0$.
+This gate-by-gate interpretation sends a cleaned product into a field
+multiplication on the two bit coordinates.
+
+\para{The coordinate maps}
+Let $K=\field_2[t]/(t^8+t^4+t^3+t+1)$ and
+$k=\field_2[u]/(u^4+u+1)$. In the tower $k[Y]/(Y^2+Y+\nu)$ the nibble
+$\nu$ has encoding 11. The source functions \id{toTowerLin} and
+\id{fromTowerLin} give $L:K\leftrightarrow k^2:L^{-1}$.
+The eight output bit masks of $L$, grouped by nibble, are
+$(223,118,32,26)$ and $(112,210,172,160)$. Each bit is the parity of the
+masked input. The inverse takes the XOR of selected basis bytes
+$(1,92,224,80;\,18,15,89,215)$. Thus the embeddings of $u$ and $Y$ are
+bytes 92 and 18. Their defining relations can be checked in the byte field.
+For pairs $(a,b),(c,d)$ the product has coordinates
+\begin{equation}\label{eq:tower}
+             \bigl(ac+\nu bd,\ (a+b)(c+d)+ac\bigr).
+\end{equation}
+This follows by expanding $(a+bY)(c+dY)$ and substituting $Y^2=Y+\nu$.
+It explains the three subfield products in \id{mul256K27}.
+
+\para{The commuting byte map}
+The Itoh--Tsujii implementation forms $z^3$, then $z^{30}$ and $z^{224}$ in
+parallel, and finally $z^{254}$. Squarings are binary-linear. The affine
+output XORs the inverse with four cyclic rotations and byte \id{0x63}.
+For $z=0$ the same chain gives the stipulated zero inverse before the affine
+step. Writing $B$ for BP34 and $I$ for \id{itohTsujiiDepth3}, M1 sends an
+equality of encoded bytes to an equality in either set of coordinates by
+\[
+            B(x)=I(x)\quad\Longrightarrow\quad L(B(x))=L(I(x)).
+\]
+The first equality holds on all 256 inputs by agreement with the AES byte
+specification. For example $53_{\rm hex}$ has inverse $CA_{\rm hex}$ and
+output $ED_{\rm hex}$. Equality on every byte also identifies every
+input/output difference count by the identity bijection on inputs.
+
+\para{The field theorem}
+The structure \id{TR17.Track28D_Symmetric.Char2Field} supplies zero, one,
+addition, multiplication, inversion, their commutative monoid laws,
+self-cancellation for addition, distributivity, a nonzero inverse law, absence
+of zero divisors and $1\ne0$. Its generic theorem reads
+\begin{lean}
+theorem nyberg_char2_inv_du_le_4 {F : Type} (K : Char2Field F) (a c x y : F)
+    (ha : a ≠ K.zero)
+    (hx0 : x ≠ K.zero) (hxa : x ≠ a) (hx : K.add (K.inv x) (K.inv (K.add x a)) = c)
+    (hy0 : y ≠ K.zero) (hya : y ≠ a) (hy : K.add (K.inv y) (K.inv (K.add y a)) = c) :
+    y = x ∨ y = K.add x a
+\end{lean}
+Clearing both denominators gives $cx(x+a)=cy(y+a)=a$, hence $c\ne0$.
+Subtracting and factoring gives $(x+y)(x+y+a)=0$. This gives the two
+nonboundary possibilities. The two boundary inputs $0,a$ raise the bound to
+four. Instantiation takes the field laws as arguments. In the AES affine layer
+the rotation polynomial $1+t+t^2+t^3+t^4$ is invertible modulo
+$t^8-1=(t+1)^8$ over $\field_2$, since its value at one is one. The affine
+constant cancels in differences. The byte checks attain four at input difference
+\id{0x01} and output difference \id{0x1f} on inputs \id{00}, \id{01},
+\id{bc}, and \id{bd} in hexadecimal.
+
+\para{Wide-trail hypotheses}
+The byte record tests all $16+36+16+1=69$ square minors of MixColumns.
+A nonzero input supported on $s$ coordinates cannot have $s$ vanishing
+output coordinates, since the corresponding $s$-by-$s$ submatrix is invertible.
+The branch number is five, attained on a one-byte input. In the four-round
+theorem, the two round-pair counts dominate $5A_1$ and $5A_3$.
+A nonzero column pair forces $A_1+A_3\ge5$, giving at least 25 active boxes
+under its branch and activity hypotheses. The local matrix check appears
+in \id{aes_mds_69_and_gf256_inv} and the count in \id{aes_wide_trail_4rd_ge_25}.
+
+\wherein{\id{TR17.Track28D_Symmetric.nyberg_char2_inv_du_le_4} and
+\id{TR17.Track28C_Circuits.aes8_itoh_tsujii_depth3_exact_256}.}
+
+\topic{M2. Clause witnesses}
+\section{Morphism M2. Embedding a refutation and pulling it back}\label{sec:m2}
+
+In TR06 a literal is $(i,p):\N\times\mathrm{Bool}$ and a valuation $v$ makes
+it true when $v(i)=p$. In TR17 a signed integer denotes a literal. Zero is
+rejected by the nonzero-literal scan. Define the translation and extended
+valuation by
+\[
+ e(i,\top)=i+1,\qquad e(i,\bot)=-(i+1),\qquad
+ \sigma_v(i+1)=v(i),\quad \sigma_v(0)=v(0).
+\]
+The shift makes both signs available even for source variable zero. A case
+split on $p$ proves $\mathrm{evalLit}(\sigma_v,e(i,p))=\mathrm{eval}(v,(i,p))$.
+Induction over the clause then preserves disjunction. Giving each clause an
+identifier preserves the truth of their conjunction.
+
+\para{From hints to identifiers}
+TR06's \id{Wirkung.RUP.additionOf} proves that a clause follows from satisfied
+hints when \id{checkHints} accepts. Under the supposition that its conclusion is
+false, scan the hints in order. A clause with one remaining literal forces it,
+and a clause with no remaining literal contradicts satisfaction. To embed the
+trace, store the translated premises, replace hint clauses by their live
+identifiers, and insert a translated clause after each successful addition.
+Use identifiers with distinct low eleven bits while simultaneously live in
+the target tree. This ensures the tree retrieves the intended clauses.
+The target scan follows the same conflict and unit cases because literal
+translation commutes with sign change. Successful insertion of the empty
+clause finishes the trace. Deleting a clause preserves satisfaction of all
+clauses that remain.
+
+\para{The Lean implication}
+The namespace is \id{TR17.Track28D_Symmetric}. Here \id{db} has type
+$\mathrm{List}\,(\N\times\mathrm{List}\,\Z)$ and the valuation has type $\N\to\mathrm{Bool}$.
+\begin{lean}
+theorem checkLRATNZ_sound (steps : List LratStep) :
+    ∀ db σ, evalDB σ db = true → checkLRATNZ db steps = true → False
+\end{lean}
+The soundness proof handles lookup, propagation, deletion and insertion by
+induction over the hints and steps. Its implication imposes no identifier
+bound on a caller supplying an accepted trace. The allocation condition above
+serves to preserve a particular source trace during translation.
+
+\begin{proposition}[Pullback to a word predicate]\label{prop:pull}
+Suppose $U(t)$ is a predicate on TR15 word states or trails. Let $D$ be a
+numbered database, $w$ a trace, and $t\mapsto\sigma_t$ a valuation map. Given
+$k:\mathrm{checkLRATNZ}(D,w)=\mathrm{true}$ and
+$e_t:U(t)\to\mathrm{evalDB}(\sigma_t,D)=\mathrm{true}$, one obtains
+$\forall t,\ U(t)\to\mathrm{False}$.
+\end{proposition}
+\begin{proof}
+For $u:U(t)$ apply \id{checkLRATNZ_sound} to $w,D,\sigma_t,e_t(u),k$ in
+that order. This term composes soundness with the forward encoding. The
+converse direction of the encoding is unused.
+\end{proof}
+
+\para{Two instances}
+The one-variable premises $[(0,\top)]$ and $[(0,\bot)]$ become database
+$(1,[1]),(2,[-1])$. One step adds clause $3=[]$ with hints $[1,2]$.
+The first hint forces the positive literal, and the second conflicts.
+Writing the TR15 quarter-round as $(a,b,c,d)\mapsto(a',b',c',d')$, choose
+the two Boolean observations
+\[
+ u=a'_{16}\oplus d'_{24},\qquad v=a_0\oplus b_0\oplus d_0 .
+\]
+The declaration \id{chacha_qr_exact_c1_linear_invariant} gives $u=v$.
+The event $u=\top,\ v=\bot$ would satisfy the displayed database under
+$\sigma(1)=u$. Proposition~\ref{prop:pull} therefore excludes this orientation
+of the mismatch. On larger databases TR17 records
+\id{speck32_diff_r2_w0_unsat} and \id{speck32_lin_r3_w0_unsat}.
+Their conclusions quantify over valuations of the specific encoded databases.
+Transferring either to another trail predicate uses the corresponding $e_t$.
+
+\para{An executable pullback}
+The witness translator can expose its proof arguments directly. With the
+TR17 namespace open, this term works for an arbitrary type $T$ of trails.
+\begin{lean}
+example {T : Type} (P : T → Prop) (db : List (Nat × List Int)) (w : List LratStep)
+    (enc : T → Nat → Bool) (realize : ∀ t, P t → evalDB (enc t) db = true)
+    (ok : checkLRATNZ db w = true) (t : T) : P t → False :=
+    fun ht => checkLRATNZ_sound w db (enc t) (realize t ht) ok
+\end{lean}
+
+\wherein{TR06, \id{WirkungConstructiveRUP.lean}. TR17, \id{TR17.Track28D_Symmetric.checkLRATNZ_sound},
+the step type \id{LratStep}, and the two Speck-32 refutations.}
+
+\topic{Integer polynomial bounds}
+\section{An executable norm on a coefficient list}\label{sec:norm}
+
+The polynomial interface in TR18 has no scalar-product library in its import
+closure. A coefficient list begins with the constant term. The empty list
+represents zero, so leading high-order zeros need no normalization. Both
+observers below recurse on the same list. One returns an integer, the other
+a natural number.
+\begin{lean}
+def evalPoly : List Int → Int → Int
+  | [], _ => 0
+  | a :: rest, x => a + x * evalPoly rest x
+
+def weightedSumAbs : List Int → Nat → Nat
+  | [], _ => 0
+  | a :: rest, X => a.natAbs + X * weightedSumAbs rest X
+\end{lean}
+Set $E_x(p)=\id{evalPoly}\ p\ x$ and $W_X(p)=\id{weightedSumAbs}\ p\ X$.
+The hypotheses of the two general estimates appear explicitly in
+\id{TR18.Core}, under namespace \id{TR18}.
+\begin{lean}
+theorem list_cauchy_schwarz_nat : ∀ xs : List Nat,
+    sumNat xs * sumNat xs ≤ xs.length * sumSqNat xs
+
+theorem eval_abs_le_weighted_sum (x0 : Int) (X : Nat) (hx : x0.natAbs ≤ X) :
+    ∀ poly : List Int, (evalPoly poly x0).natAbs ≤ weightedSumAbs poly X
+\end{lean}
+
+\para{The two inductions}
+For a list $u$ of natural numbers write $S=\sum u_i$, $Q=\sum u_i^2$ and
+$n=|u|$. On adjoining a head $a$, the square of the sum gains $a^2+2aS$.
+The right-hand side changes from $nQ$ to $(n+1)(a^2+Q)$. After discarding the
+induction hypothesis, the desired comparison is
+\[
+                        2aS\ \le\ na^2+Q .
+\]
+The termwise inequality $2ab\le a^2+b^2$ suffices. It has a natural-number
+proof by splitting on the order of $a,b$ and using the nonnegative square of
+their difference. The polynomial estimate proceeds separately. From
+$E_x(a::p)=a+xE_x(p)$ the triangle inequality gives
+$|E_x(a::p)|\le |a|+|x||E_x(p)|$. The hypotheses $|x|\le X$ and
+$|E_x(p)|\le W_X(p)$ make the right-hand side at most $W_X(a::p)$.
+
+\begin{corollary}[Weighted coefficient energy]\label{cor:energy}
+For $p=[a_0,\ldots,a_{n-1}]$, $X\in\N$, and $|x|\le X$,
+\begin{equation}\label{eq:energy}
+ |E_x(p)|^2\ \le\ W_X(p)^2\ \le\
+                n\sum_{j=0}^{n-1}|a_j|^2 X^{2j}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+The first inequality follows by squaring the Horner estimate. For the second,
+set $u=\id{weightedTerms}\ p\ X$. Its entries are $u_j=|a_j|X^j$.
+By \id{weightedTerms_length} its length is $n$, and by
+\id{sumNat_weightedTerms} its sum is $W_X(p)$. Applying the list inequality
+to $u$ gives the displayed energy.
+\end{proof}
+
+\para{From a bound to a decision}
+Suppose $m>0$ divides $E_x(p)$ in $\Z$ and the right-hand side
+of \eqref{eq:energy} is less than $m^2$. Then $|E_x(p)|<m$.
+Divisibility transfers to the natural absolute value. A natural multiple of
+$m$ in $[0,m)$ is zero, so $E_x(p)=0$. This route retains integer witnesses
+at each step. The same source defines \id{IsPrimeNat} by a divisor condition.
+Its \id{coprime_of_prime_not_dvd} yields $\mathrm{Coprime}(D,q)$ whenever
+$q$ is prime in this sense and $q\nmid D$. Applying the divisor condition
+to $\gcd(D,q)$ proves the claim without choosing a factorization.
+
+\wherein{\id{TR18.list_cauchy_schwarz_nat} and \id{TR18.eval_abs_le_weighted_sum},
+in \id{TR18/Core.lean}, lines 90 and 132. The divisibility lemmas follow at lines 143--184.}
+
+\topic{Boundary observations and Clifford control}
+\section{\texorpdfstring{Holographic \(H^1\) transport}{Holographic H1 transport} and interior Clifford control}\label{sec:bands}
+
+TR01 models a carrier as $x:\N\to\mathrm{Fin}(p+1)$. For a partition
+$\pi:\N\to\N$, projection $P_c$ keeps $x(i)$ when $\pi(i)=c$ and returns
+zero elsewhere. If each $x_j$ vanishes outside its own part, then
+\[
+ P_c\Bigl(\sum_{j<C}x_j\Bigr)=x_c\quad(c<C),\qquad
+ P_c(m\cdot x)=m\cdot P_c x .
+\]
+Both identities follow coordinatewise. Subtracting $P_k x$ erases lane $k$
+and preserves every other projection. The distinct cardinality theorem
+\id{state_count_obstruction} rules out an injective map from $2^{84}$ states
+into $2^{63}$. These results describe the information carried by a projection
+and the conditions for lossless recovery.
+
+\para{The cochain behind a sign change}
+For a cyclic sequence of $N$ bands let a sign on oriented edge $i\to i+1$
+be encoded by $e_i\in\field_2$. A vertex sign $p_i$ changes the edge sign to
+$e'_i=e_i+p_i+p_{i+1}$. On this cycle graph every edge cochain is a cocycle.
+Declare two sign fields equivalent when they differ by such a coboundary.
+This is the graph group $H^1(C_N;\field_2)$. The phrase \emph{holographic
+transport} here refers to recovering an endpoint observation from internal
+frame changes. The cochain description is an interpretation of the signed
+identities below.
+
+\begin{proposition}[The cycle sign]\label{prop:cycle}
+Two edge signs on the cycle differ by a vertex coboundary exactly when
+$\sum_i e_i=\sum_i e'_i$ in $\field_2$.
+\end{proposition}
+\begin{proof}
+Summing a vertex coboundary around the cycle counts every vertex twice.
+Conversely take $p_0=0$ and set $p_{i+1}=p_i+e_i+e'_i$.
+The sum condition gives $p_N=p_0$, so the recurrence defines a vertex sign
+on the cycle and supplies the desired edge equations.
+\end{proof}
+
+\para{From signs to operators}
+For a type $X$, TR19 takes sequences $T_i,T'_i,P_i:X\to X$ satisfying
+$T'_i(P_i x)=P_{i+1}(T_i x)$ pointwise. With $P_0$ the identity, induction
+on $n$ gives $T'_{n-1}\cdots T'_0 x=P_n(T_{n-1}\cdots T_0x)$.
+With $P_{15\,625}$ also the identity, \id{PRISM.closed} identifies the two
+complete boundary maps. Choosing a sign action gives the scalar special case
+of Proposition~\ref{prop:cycle}. The Lean theorem works for arbitrary
+pointwise maps satisfying its intertwining hypotheses.
+
+\para{What the band data check}
+The 15,625-band interior Clifford field has binary frame and sign data.
+\id{Signs.lean} checks adjacent interior witnesses with bit positions
+$8\le i<j<56$ and validates 223 shear locations. \id{Ranks.lean} checks
+triangular and right-inverse data after the shears. \id{Entrance.lean}
+aggregates 15,624 cut checks. In \id{Seam.completePath} the reserved
+variables comprise 211 single bits and six two-bit blocks. An invertible
+binary $2\times2$ pivot solves each block. Hence all $211+2\cdot6=223$
+reserved coordinates can be reconstructed for each fixed free input.
+The separate theorem \id{PRISM.minimalShears} bounds rank growth by one
+per change. The band dimension ledger is
+\[
+   15\,404\cdot16+219\cdot15+2\cdot14=249\,777,\qquad
+   15\,625\cdot16=250\,000 .
+\]
+Rising between these ranks takes at least 223 changes. This argument uses a
+per-step growth hypothesis. The triangular and right-inverse data address
+the separate question of whether specified rows have the claimed pivots.
+
+\para{Lifting a terminal observation to either sign}
+The source theorem \id{Seam.signedFiber} gives a constructive form of interior
+control. Suppose a two-bit orbit $O(u,x,y)$ fixes the terminal reading of $u$,
+and its sign on that orbit has the form
+\[
+            q(O(u,x,y))=q(u)+\ell x+r y+xy\quad\text{in }\field_2 .
+\]
+The XOR of these four values is one. They cannot all coincide. Inspecting the
+four pairs $(x,y)$ therefore selects a point with either desired sign.
+A reachable terminal value has a preimage of the selected sign, under these
+orbit hypotheses. If the cross term were removed with $\ell=r=0$, the sign would be constant
+throughout the orbit.
+
+\para{The empty budget}
+TR19's twelve modules each import \id{Init}. The 57 named reports have
+$\ax=\varnothing$, including \id{PRISM.closed}, \id{Seam.signedFiber},
+\id{PRISM.bandAll}, and the specified integer instances. Some proofs compute
+closed expressions. Others use induction or an explicit inverse. An empty
+axiom report measures dependency, so both proof forms can satisfy it.
+
+\wherein{TR01, \id{WirkungMultiLens.lean}. TR19, \id{Algebra.lean},
+\id{Structural.lean}, \id{Signs.lean}, \id{Ranks.lean} and \id{Entrance.lean}.}
+
+\topic{M3. Horner transport across a seam}
+\section{Morphism M3. A polynomial bound for a triangular seam}\label{sec:m3}
+
+In \id{R10Seam.lean} both \id{PRISM.triA} and \id{PRISM.triInv} have
+type $\mathrm{List}\,\Z\to\mathrm{List}\,\Z\to\mathrm{List}\,\Z$. Let
+$c=(c_0,\ldots,c_{n-1})$ and $x=(x_0,\ldots,x_{n-1})$. The first coefficient
+occupies the identity position. Writing $y=A_cx$, the definitions give
+\begin{equation}\label{eq:tri}
+ y_0=x_0,\quad y_i=x_i+c_i y_{i-1},\qquad
+ (A_c^{-1}y)_0=y_0,\quad (A_c^{-1}y)_i=y_i-c_i y_{i-1}.
+\end{equation}
+The inverse reads the previous \emph{forward output}. Consequently substitution
+gives both round trips on equal-length lists, by induction on the index.
+For unequal lists the implementation stops at the shorter input. An empty
+list yields the empty output. The exported \id{tri_round}, \id{tri_round2},
+\id{tri_round3} and \id{tri_left_round} assert four closed round trips.
+
+\begin{proposition}[Transport of a Horner certificate]\label{prop:prefix}
+Take constant gain $g$ in \eqref{eq:tri}. Map the prefix ending at $i$ to the
+coefficient list $p_i=[x_i,x_{i-1},\ldots,x_0]$. If $|g|\le X$, then
+\[
+        y_i=E_g(p_i),\qquad |y_i|\le W_X(p_i),\qquad
+        x_i=y_i-g y_{i-1}\quad(i>0).
+\]
+The bound $|y_i|\le W_X(p_i)$ also holds for varying $c_j$ when $|c_j|\le X$
+for $1\le j\le i$.
+\end{proposition}
+\begin{proof}
+For $i=0$ the two evaluators return $x_0$ and $|x_0|$. At the next index,
+$p_i=x_i::p_{i-1}$, so the first recurrence is exactly Horner's rule.
+Apply \id{TR18.eval_abs_le_weighted_sum}, then subtract the previous contribution
+in $\Z$ to recover $x_i$. For varying gain use
+$|x_i+c_i y_{i-1}|\le |x_i|+XW_X(p_{i-1})$ at each step.
+\end{proof}
+
+\para{The matrix recorded by the recursion}
+For $j<i$, the $(i,j)$ entry of $A_c$ is $\prod_{k=j+1}^{i}c_k$.
+The diagonal entries equal one and the entries above the diagonal vanish.
+The inverse is lower bidiagonal, with subdiagonal $-c_i$. Multiplying its
+row $i$ into column $j<i$ subtracts two equal products, while at $j=i$
+it returns one. This calculation proves invertibility over $\Z$ without a
+division. It also gives the sharper variable-gain estimate
+\[
+                |y_i|\le \sum_{j=0}^{i}|x_j|\prod_{k=j+1}^{i}|c_k|.
+\]
+Replacing each of the factors by $X$ recovers the Horner bound.
+
+\para{Phase cancellation and the ratchet}
+The R11 and Ratchet definitions live in namespace \id{PRISM}. Their signatures
+and the arithmetic represented by them are
+\begin{lean}
+def destructive (a s x : Int) : Int := a * (a * s + x) - x
+def residual (a s x : Int) : Int := ratchet a s x - decay a s
+\end{lean}
+The decay is $a^2s$. Expansion gives $\mathrm{residual}(a,s,x)=(a-1)x$.
+The state cancels and the gain remains. Substituting $x=y_i$ therefore carries
+the same input certificate to
+$|\mathrm{residual}(a,s,y_i)|\le |a-1|W_X(p_i)$. At $a=1$ the residual
+vanishes for every $s$. These parameterized identities follow in integer
+arithmetic. The distributed empty-budget declarations include
+\id{surplus_2_5_3}, \id{destructive_unit_gain_4_9} and \id{residual_unit_state},
+each at its named inputs. A second direct connection to TR18 is
+$E_a([-x,x])=(a-1)x$. Applied to this two-entry list the norm theorem bounds
+the residual by $|x|(1+X)$ whenever $|a|\le X$.
+
+\begin{example}[A signed prefix, evaluated in both directions]\label{ex:seam}
+Let $g=-2$, $X=2$ and $x=(3,-1,4,2)$. The forward column, the reconstructed
+column and the prefix bounds are
+\[
+\begin{array}{c|rrrr}
+ i&0&1&2&3\\ \hline
+ y_i&3&-7&18&-34\\
+ (A_c^{-1}y)_i&3&-1&4&2\\
+ W_2(p_i)&3&7&18&38
+\end{array}
+\]
+The final polynomial is $2+4t-t^2+3t^3$. Its value at $-2$ is $-34$.
+At ratchet gain $a=-2$ the residual is 102, independently of $s$,
+and its bound is $3\cdot38=114$. On this instance the last coordinate
+exhibits cancellation that the absolute-value bound discards.
+\end{example}
+
+\wherein{TR18, \id{TR18/Core.lean}. TR19, \id{R10Seam.lean}, lines 33--70,
+\id{R11Phase.lean}, lines 30--43, and \id{Ratchet.lean}, lines 33--51.}
+
+\topic{M4. Phase and stabilizer coordinates}
+\section{Morphism M4. From parity exponents to Clifford frames}\label{sec:m4}
+
+Let $m$ be a bit mask, $z$ an input word and $w=\wt(m\mathbin{\&}z)$.
+In TR03 the evaluation of a mask enters the phase circuit directly.
+TR15 and TR17 each declare \id{mod8_parity_binomial (w : Nat)}.
+In their respective core namespaces its conclusion is
+\begin{equation}\label{eq:parity}
+ w\bmod2=\left(w+6\binom{w}{2}+4\binom{w}{3}\right)\bmod8 .
+\end{equation}
+Indeed, expanding $(1-2)^w$ gives parity as
+$\sum_{j\ge1}(-2)^{j-1}\binom{w}{j}$, which truncates modulo eight at
+$j=3$. This explains the checks on 20 linear, 190 quadratic and 1,140 cubic
+coefficients of the byte circuit. Equality of those coefficients modulo their
+effective moduli gives equal phases on all $2^{20}$ bit assignments.
+
+\para{The change of codomain}
+TR16's \id{Z8} stores four integers in the basis $1,z,z^2,z^3$ of
+$R=\Z[z]/(z^4+1)$. An exponent lives in $\Z/8$, and its amplitude lives
+in $R$. The map $j\mapsto z^j$ takes addition of exponents to multiplication.
+Applying \id{TR16.z8Pow} by congruence to \eqref{eq:parity} yields a
+coordinate equality in $R$. For several masks, multiplication extends this
+map to their phase sum. Addition in $R$ then combines weighted stabilizer
+terms. Changing codomain in this order keeps addition of amplitudes distinct
+from addition of exponents.
+
+In \id{TR16.Track4C}, \id{t3_rank3_z8_exact} states that the term list has
+length three and that every $x<8$ gives \id{targetZ8Amp 3 2 false x}.
+Similarly \id{cat10_rank9_z8_exact} states that the length is nine and every
+$x<1024$ gives \id{targetZ8Amp 10 2 true x}. The scale two clears a denominator.
+For the cat target, odd Hamming weight gives zero. These statements verify
+the sums at every coordinate. Minimality requires an exclusion such as the
+second conjunct in TR10's exact-rank theorem.
+
+\plate{fig4_stabrank_tensor_clifford}{TR16 expansion lengths and coordinate counts. The local intertwining square on the right is the hypothesis of TR19's telescope. Its arrow labels distinguish the physical step from a change of coordinates.}{fig:frames}
+
+\para{An explicit frame action}
+For an affine reversible relabeling $\pi$ of bits and a binary quadratic sign
+$q$, define $(P f)(x)=(-1)^{q(x)}f(\pi^{-1}x)$. This signed Clifford
+operation permutes the affine support of a stabilizer term and adds a quadratic
+phase. Its sign multiplier in the source ring is $z^{4q(x)}$, since $z^4=-1$.
+Consequently it sends stabilizer terms to stabilizer terms. The identity
+$f=\sum_j c_js_j$ gives $Pf=\sum_j c_jPs_j$ by evaluation and distributivity.
+For each band take $T'_i=P_{i+1}T_iP_i^{-1}$. This supplies the gate equation
+in \id{PRISM.closed} on the amplitude space. Endpoint identity gives equality
+after 15,625 bands. For a different register size one can tensor the frame
+with identity on spectator wires, or tensor an input with fixed zero wires.
+The transport is conditional on the specified frame action. A list of rank
+witnesses alone supplies neither a particular sequence of interior gates nor
+a proof of the rank of an unrelated tensor.
+
+\wherein{TR03, \id{KeccakChi5.lean}. TR15 and TR17, \id{Core.lean}.
+TR16, \id{Track4C_StabRank.lean}, lines 156--191. TR19, \id{Algebra.lean},
+declarations \id{telescope} and \id{closed}.}
+
+\topic{Composition and endpoint observations}
+\section{Composition of the four transformations}\label{sec:composition}
+
+The four morphisms share a rule for transporting evidence. Given a change of
+instance $f:D\to D'$ and propositions $P(d),Q(f(d))$, a proof transformation is
+a family $\alpha_d:P(d)\to Q(f(d))$. A coordinate equivalence can induce this
+family by substitution. For an exclusion, a map from proposed counterexamples
+to satisfying valuations runs in the opposite direction from the resulting
+implication between exclusions. Thus even a one-way encoding can transport
+a universal negative result.
+
+\begin{proposition}[Composition within an axiom budget]\label{prop:compose}
+Let $(f,\alpha)$ and $(g,\beta)$ be proof transformations with matching
+intermediate judgments. Suppose their types, data maps and proof terms have
+reachable axioms in $B$. The composite
+\[
+  \left(g\circ f,\quad (d,h)\longmapsto
+          \beta_{f(d)}\bigl(\alpha_d(h)\bigr)\right)
+\]
+takes every $B$-bounded witness of $P(d)$ to a $B$-bounded witness of
+the final proposition.
+\end{proposition}
+\begin{proof}
+Type-check the inner application at $Q(f(d))$, then the outer application at
+the final type. Abstraction discharges $h$. The dependencies lie in the union
+of those of the constituents by Theorem~\ref{thm:separation}.
+\end{proof}
+
+\plate{fig5_morphisms_seam}{The observation transported by each morphism. M2 takes an encoding of a proposed counterexample as input. M3 transports quantitative bounds as well as equality.}{fig:maps}
+
+\para{The order of operators is observable}
+Write $S=\id{PRISM.rot1}$ and $F=\id{PRISM.wht8}$ on eight integers.
+For the probe $u=(0,1,\ldots,7)$, evaluation of the two definitions gives
+\[
+\begin{aligned}
+  S(Fu)&=(-4,-8,0,-16,0,0,0,28),\\
+  F(Su)&=(28,4,0,-8,-8,-8,-8,8).
+\end{aligned}
+\]
+The first coordinates differ. Hence exchanging these factors can change a
+boundary observation even before conjugation by the triangular maps.
+The seam expression $A^{-1}SFS A$ specifies their order. The Walsh transform
+used here is unnormalized, with $F^2=8I$ on eight coordinates. The integer
+inverse in \eqref{eq:tri} belongs to $A$. Recovering an input of $F$ over
+the rationals introduces a denominator of eight.
+
+\para{A bound for the complete eight-coordinate seam}
+The ordering also matters for quantitative estimates. Suppose $|x_i|\le M$
+on eight coordinates and $|c_i|\le X$. Set $K_X=1+X+\cdots+X^7$.
+Proposition~\ref{prop:prefix} gives $\|A_cx\|_\infty\le K_XM$.
+The shift preserves this norm. A Walsh output sums eight signed inputs and
+so multiplies the bound by at most eight. Each row of $A_c^{-1}$ has
+absolute row sum at most $1+X$ by \eqref{eq:tri}. Composing the bounds yields
+\[
+          \|A_c^{-1}SFS A_cx\|_\infty\ \le\ 8(1+X)K_X M .
+\]
+Unlike either list of probe values, this estimate quantifies over every input
+in the box and every coefficient vector satisfying the gain bound.
+
+\topic{Cross-package Lean checks}
+\section{Four cross-package checks in Lean}\label{sec:crosscheck}
+
+The following module evaluates the M1 byte equivalence and the M2 unit trace,
+computes both directions and the norm in Example~\ref{ex:seam}, and transports
+the full Cat10 amplitude function through \id{PRISM.closed}. The last proof
+uses the source theorem at each of the 1,024 indices to construct equality of
+functions. The frame hypotheses are visible in its type.
+
+\begin{lean}
+import TR15.Track3A_AES
+import TR16.Track4C_StabRank
+import TR17.Track28C_Circuits
+import TR17.Track28D_Symmetric
+import TR18.Core
+import WirkungConstructiveRUP
+import R10Seam
+import Ratchet
+import Algebra
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 16384
+namespace ObservationChecks
+open TR15.Track3A_AES TR17.Track28C_Circuits TR17.Track28D_Symmetric TR16.Track4C
+
+theorem byteMap : ∀ b : Fin 256, aesBP34Depth4 b.val = itohTsujiiDepth3 b.val := by
+  decide +kernel
+
+theorem unitPair :
+    Wirkung.RUP.checkHints [] [[(0,true)],[(0,false)]] = true ∧
+    checkLRATNZ [(1,[1]),(2,[-1])] [.add 3 [] [1,2]] = true := by decide +kernel
+
+theorem seamValue :
+    PRISM.triA [-2,-2,-2,-2] [3,-1,4,2] = [3,-7,18,-34] ∧
+    PRISM.triInv [-2,-2,-2,-2] [3,-7,18,-34] = [3,-1,4,2] ∧
+    TR18.evalPoly [2,4,-1,3] (-2) = -34 ∧ TR18.weightedSumAbs [2,4,-1,3] 2 = 38 ∧
+    PRISM.residual (-2) 7 (-34) = 102 := by decide +kernel
+
+abbrev Amp := Fin 1024 → TR16.Z8
+theorem framedCat (T U P : Nat → Amp → Amp) (s : ∀ x, P 0 x = x)
+    (f : ∀ x, P 15625 x = x) (h : ∀ i x, U i (P i x) = P (i+1) (T i x)) :
+    PRISM.through U 15625 (fun x => evalZ8Sum cat10_R9_terms x.val) =
+    PRISM.through T 15625 (fun x => targetZ8Amp 10 2 true x.val) := by
+  rw [PRISM.closed T U P s f h]
+  exact congrArg (PRISM.through T 15625) (funext fun x => cat10_rank9_z8_exact.2 x.val x.isLt)
+end ObservationChecks
+\end{lean}
+
+For this listing, compile the imported modules with Lean~4.36.0 and put their
+compiled module roots on \id{LEAN_PATH}. Name the listing
+\id{ObservationChecks.lean}. Running \id{lean -o ObservationChecks.olean ObservationChecks.lean}
+elaborates the statements. Each fresh checker can then take
+\id{ObservationChecks} as its target. The term \id{framedCat} makes no choice
+of a frame. Its caller supplies $s,f,h$ for the particular field of frames
+being compared. The axiom reports for \id{byteMap} and \id{unitPair} each
+list \id{propext}. The report for \id{seamValue} is empty, while
+\id{framedCat} lists \id{propext} and \id{Quot.sound}. These four reports
+describe the derived module. Table~\ref{tab:inventory} counts the distributed
+package audits.
+
+\topic{Source and replay notes}
+\section{Reading and replaying the declarations}\label{sec:replay}
+
+The distributed packages are standalone. A namespace displayed before a
+signature in this monograph supplies its fully qualified name.
+For example \id{gidneyCarry_eq_maj} in Section~\ref{sec:bits} resolves to
+\id{TR15.Track3A_Primitives.gidneyCarry_eq_maj}. The definition of
+\id{residual} in \id{Ratchet.lean} resolves to \id{PRISM.residual}.
+Source module names and declaration namespaces are separate in Lean.
+
+\para{A complete circuit statement}
+The central list in \id{TR17.Track28C_Circuits.aes8_record_191t_and_199t_depth7}
+encodes parity masks. The two correction lists implement phase gates with even
+exponent and controlled signs. The declaration combines their lengths with
+the arithmetic and the three finite predicates.
+\begin{lean}
+theorem aes8_record_191t_and_199t_depth7 :
+    aesTodd79.length = 79 ∧
+    aesSGates79.length = 18 ∧
+    aesCZGates79.length = 94 ∧
+    14 * 4 + aesTodd79.length + 14 * 4 = 191 ∧
+    72 + 48 + aesTodd79.length = 199 ∧
+    33 * 4 = 132 ∧
+    checkLinear20 = true ∧
+    checkQuad20 = true ∧
+    checkCubic20 = true
+\end{lean}
+For distinct indices $i,j,k$, a mask containing all three contributes four to
+the cubic coefficient. The parity of the number of such masks therefore
+determines this coefficient modulo eight. The quadratic condition uses
+$6$ times a pair count and the controlled-sign corrections. The linear condition
+uses the single-bit count and its even-exponent corrections. TR17 also checks
+known-answer vectors for FIPS-197, FIPS-202 and SP~800-232. Those declarations
+evaluate specified input/output pairs alongside the universally quantified
+field and LRAT theorems.
+
+\para{Replaying one package}
+Start in the TR17 package directory. The pinned toolchain builds its default
+target, prints the selected axiom dependencies, and replays the closure with
+each checker.
+\begin{lean}
+lake build
+lake env lean scripts/PrintAxioms.lean
+lake env leanchecker --fresh TR17
+lake env leanchecker-paranoid --fresh TR17
+\end{lean}
+For the corpus, \id{verify_all.sh} drives the package builds. The TR19
+\id{check.sh} compiles its twelve modules independently and audits their named
+theorems. Both checker executables need to be on the search path for both
+replay passes in these scripts. Comparing the catalog leaf digests first
+identifies the exact source to which a run pertains.
+
+\para{Reproducible cross-package observations}
+One can check the BP34/tower identity by quantifying over \id{Fin 256}
+and evaluating both definitions on its elements. For M2 the one-step
+trace in Section~\ref{sec:m2} evaluates in both checkers. The lists, Horner value, norm bound, and residual in
+Example~\ref{ex:seam} can be evaluated together.
+For M4, applying \id{congrArg TR16.z8Pow} to the TR15 parity theorem gives
+the corresponding exponent equality, and \id{congrArg} applies a signed
+scalar to either side of the Cat10 pointwise theorem. These checks use the
+source interfaces directly.
+
+\begin{thebibliography}{3}
+\bibitem{catalog} D.~T. Foss, \emph{Wirkung Formal Math}, source distribution,
+\id{CATALOG.json}, \id{packages/} and verification scripts, December 14, 2026.
+\bibitem{leanref} Lean Language Reference, \emph{Axioms} and \emph{Validating a Lean Proof}.
+\href{https://lean-lang.org/doc/reference/latest/Axioms/}{Axiom reference} and
+\href{https://lean-lang.org/doc/reference/latest/ValidatingProofs/}{proof validation}.
+\bibitem{checker} Lean~4, \emph{LeanChecker}, version 4.36.0, fresh environment replay.
+\href{https://github.com/leanprover/lean4/blob/v4.36.0/src/LeanChecker.lean}{Versioned checker source}.
+\end{thebibliography}
+\noindent{\small\textsc{Acknowledgment.} This monograph and its figures are
+distributed under \texttt{PolyForm-Noncommercial-1.0.0}.}
+\end{document}

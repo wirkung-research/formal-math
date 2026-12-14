@@ -1,0 +1,6 @@
+name = "tr17-unitary-aes191t-lrat"
+version = "1.0.0"
+defaultTargets = ["TR17"]
+
+[[lean_lib]]
+name = "TR17"

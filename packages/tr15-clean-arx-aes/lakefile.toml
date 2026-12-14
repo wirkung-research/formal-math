@@ -1,0 +1,6 @@
+name = "tr15-clean-arx-aes"
+version = "1.0.0"
+defaultTargets = ["TR15"]
+
+[[lean_lib]]
+name = "TR15"

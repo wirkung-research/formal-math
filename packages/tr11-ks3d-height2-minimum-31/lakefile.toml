@@ -1,0 +1,6 @@
+name = "wirkung_ks3d_height2_minimum_31"
+version = "0.1.0"
+defaultTargets = ["WirkungKS3DMinimum31"]
+
+[[lean_lib]]
+name = "WirkungKS3DMinimum31"

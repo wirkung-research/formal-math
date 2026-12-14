@@ -1,0 +1,24 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+  \node[anchor=west,font=\sffamily\bfseries,text=bluep] at (0,0) {Genus};
+  \node[anchor=west,font=\sffamily\bfseries,text=bluep] at (3.40,.56) {Package number};
+  \node[font=\sffamily\bfseries,text=bluep] at (15.9,0) {Count};
+  \fill[rust!8] (12.50,.27) rectangle (13.08,-3.32);
+  \foreach \pkg [count=\k from 0] in {01,02,03,05,06,08,09,10,11,12,13,14,15,16,17,18,19}
+    \node[font=\ttfamily\small] at ({3.69+.70*\k},0){\pkg};
+  \foreach \name/\y/\n in {I\quad Rank/-0.78/6,II\quad Extremal/-1.56/7,III\quad Circuits/-2.34/3,IV\quad Transport/-3.12/2} {
+    \node[anchor=west] at (0,\y) {\name};
+    \draw[silv!75] (3.46,\y)--(15.12,\y);
+    \node at (15.9,\y) {\n};}
+  \foreach \k in {1,5,6,7,9} {\fill[bluep] ({3.69+.70*\k},-.78) circle (3.4pt);}
+  \foreach \k in {3,4,8,10,11,15} {\fill[bluep] ({3.69+.70*\k},-1.56) circle (3.4pt);}
+  \foreach \k in {2,12,14} {\fill[bluep] ({3.69+.70*\k},-2.34) circle (3.4pt);}
+  \foreach \k in {0,16} {\fill[bluep] ({3.69+.70*\k},-3.12) circle (3.4pt);}
+  \draw[pulse] (12.79,-.78)--(12.79,-1.56);
+  \foreach \y in {-.78,-1.56} {\fill[rust] (12.79,\y) circle (3.4pt);}
+  \draw[silv] (0,-.35)--(16.37,-.35);
+  \node[anchor=west,text=rust] at (0,-3.87) {TR16};
+  \node[anchor=west] at (1.13,-3.87) {Tensor decompositions and ray criticality supply its two memberships.};
+\end{tikzpicture}
+\end{document}

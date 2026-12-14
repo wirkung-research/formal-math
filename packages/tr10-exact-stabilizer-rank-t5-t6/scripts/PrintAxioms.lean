@@ -1,0 +1,8 @@
+import WirkungExactStabilizerRankT5T6
+
+#print axioms Wirkung.ExactStabilizerRankT5T6.Main.stabilizerRankT5_ge_6
+#print axioms Wirkung.ExactStabilizerRankT5T6.Main.stabilizerRankT6_ge_6
+#print axioms Wirkung.ExactStabilizerRankT5T6.Main.stabilizerRankT5_le_6
+#print axioms Wirkung.ExactStabilizerRankT5T6.Main.stabilizerRankT6_le_6
+#print axioms Wirkung.ExactStabilizerRankT5T6.Main.stabilizerRankT5_exact
+#print axioms Wirkung.ExactStabilizerRankT5T6.Main.stabilizerRankT6_exact

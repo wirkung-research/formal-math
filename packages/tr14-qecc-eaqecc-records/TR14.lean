@@ -1,0 +1,24 @@
+/- Copyright (c) 2026 David Tom Foss. All rights reserved. -/
+import TR14.Rec_q2_n24_k7_d6
+import TR14.Rec_q3_n22_k5_d7
+import TR14.Rec_ea_q2_n12_k5_c1_d4
+import TR14.Rec_ea_q2_n14_k6_c3_d5
+import TR14.Rec_ea_q2_n14_k3_c3_d6
+import TR14.Rec_ea_q2_n14_k4_c4_d6
+import TR14.Rec_ea_q2_n16_k3_c2_d6
+import TR14.Rec_ea_q2_n18_k3_c1_d6
+import TR14.Rec_ea_q2_n20_k5_c4_d7
+import TR14.Rec_ea_q3_n16_k3_c2_d7
+import TR14.Rec_ea_q3_n22_k6_c1_d7
+import TR14.Rec_q2_n36_k5_d9
+import TR14.Rec_q3_n25_k2_d9
+import TR14.Rec_q3_n26_k1_d10
+import TR14.Rec_q3_n32_k7_d9
+import TR14.Rec_q3_n33_k8_d9
+import TR14.Rec_q3_n36_k4_d11
+import TR14.Rec_ea_q2_n24_k2_c1_d8
+import TR14.Rec_ea_q2_n16_k3_c3_d7
+import TR14.Rec_ea_q2_n16_k4_c2_d6
+import TR14.Rec_ea_q2_n16_k4_c4_d7
+import TR14.Rec_ea_q2_n12_k3_c3_d6
+import TR14.Propagated

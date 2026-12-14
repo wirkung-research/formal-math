@@ -1,0 +1,21 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+  \foreach \x/\t in {0/{Map},1.53/{Source observation},6.67/{Transport},12.00/{Result}}{
+    \node[anchor=west,font=\sffamily\bfseries,text=bluep] at (\x,0){\t};}
+  \draw[silv] (0,-.32)--(16.46,-.32);
+  \foreach \y in {-1.65,-2.98,-4.31} {\draw[silv!60] (0,\y)--(16.46,\y);}
+  \foreach \y/\t in {-1.00/M1,-2.33/M2,-3.66/M3,-4.99/M4}
+    \node[anchor=west,font=\sffamily\bfseries,text=rust] at (0,\y){\t};
+  \foreach \y/\s/\m/\t in {
+    -1.00/{Byte circuit\\$b\in\{0,1\}^8$}/{Tower coordinates\\and affine output}/{Same byte map\\and difference counts},
+    -2.33/{Proposed ARX trail\\counterexample}/{Numbered clauses\\and a checked trace}/{Contradiction\\for the encoded case},
+    -3.66/{Coefficient stream\\and integer gain $g$}/{Horner prefix\\$y_i=x_i+g y_{i-1}$}/{Exact inverse\\and a norm bound},
+    -4.99/{Parity exponent\\modulo eight}/{Cyclotomic amplitude\\and frame action}/{Equal amplitudes\\in the changed frame}}{
+    \node[anchor=west,align=left] at (1.53,\y){\s};
+    \node[anchor=west,align=left] at (6.67,\y){\m};
+    \node[anchor=west,align=left] at (12.00,\y){\t};
+    \draw[main,arr] (5.62,\y)--(6.41,\y);
+    \draw[main,arr] (10.91,\y)--(11.7,\y);}
+\end{tikzpicture}
+\end{document}

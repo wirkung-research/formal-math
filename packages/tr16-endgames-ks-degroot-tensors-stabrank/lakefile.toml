@@ -1,0 +1,6 @@
+name = "wirkung-endgames-ks-degroot-tensors-stabrank"
+version = "1.0.0"
+defaultTargets = ["TR16"]
+
+[[lean_lib]]
+name = "TR16"

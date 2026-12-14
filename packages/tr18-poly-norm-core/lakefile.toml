@@ -1,0 +1,6 @@
+name = "tr18-poly-norm-core"
+version = "1.0.0"
+defaultTargets = ["TR18"]
+
+[[lean_lib]]
+name = "TR18"

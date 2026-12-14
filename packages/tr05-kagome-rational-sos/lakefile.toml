@@ -1,0 +1,6 @@
+name = "wirkung_kagome_rational_sos"
+version = "0.1.0"
+defaultTargets = ["WirkungKagomeRationalSOS"]
+
+[[lean_lib]]
+name = "WirkungKagomeRationalSOS"

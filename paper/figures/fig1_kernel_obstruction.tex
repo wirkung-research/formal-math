@@ -1,0 +1,26 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+  \tikzset{top/.style={anchor=west,font=\sffamily\bfseries\small,text=bluep},
+    lefttext/.style={anchor=west,align=left,text width=4.05cm},
+    middle/.style={anchor=west,align=left,text width=4.25cm},
+    result/.style={anchor=west,align=left,text width=4.4cm}}
+  \node[top] at (0,0) {Evidence supplied};
+  \node[top] at (5.70,0) {Kernel judgment};
+  \node[top] at (11.52,0) {Result of the audit};
+  \draw[silv] (0,-.34)--(15.96,-.34);
+  \foreach \y in {-1.63,-3.04} {\draw[silv!55] (0,\y)--(15.96,\y);}
+  \node[lefttext] at (0,-.96) {Rounded residual or\\a raw solver verdict};
+  \node[middle] at (5.70,-.96) {A value has a type. The target\\still needs a derivation.};
+  \node[result,text=rust] at (11.52,-.96) {The target proposition\\remains open.};
+  \node[lefttext] at (0,-2.36) {External computation taken\\as an axiom $a:P$};
+  \node[middle] at (5.70,-2.36) {The term $a$ proves $P$\\relative to $a$.};
+  \node[result,text=rust] at (11.52,-2.36) {The dependency $a$ exceeds\\the declared axiom budget.};
+  \node[lefttext] at (0,-3.78) {Witness $w$, checked equality,\\soundness proof $s$};
+  \node[middle] at (5.70,-3.78) {$s(w,h):P$ follows by\\ordinary application.};
+  \node[result,text=bluep] at (11.52,-3.78) {Replay the closure and\\inspect its axiom report.};
+  \foreach \y in {-.96,-2.36,-3.78} {
+    \draw[main,arr] (4.72,\y)--(5.43,\y);
+    \draw[main,arr] (10.53,\y)--(11.25,\y);}
+\end{tikzpicture}
+\end{document}

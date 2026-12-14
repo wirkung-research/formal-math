@@ -1,0 +1,6 @@
+name = "wirkung-tr03-clean-xor-sboxes"
+version = "0.1.0"
+defaultTargets = ["WirkungCleanXorSBoxes"]
+
+[[lean_lib]]
+name = "WirkungCleanXorSBoxes"

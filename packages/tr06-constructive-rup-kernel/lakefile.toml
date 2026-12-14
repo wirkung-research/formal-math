@@ -1,0 +1,6 @@
+name = "wirkung_constructive_rup_kernel"
+version = "0.1.0"
+defaultTargets = ["WirkungConstructiveRUP"]
+
+[[lean_lib]]
+name = "WirkungConstructiveRUP"

@@ -1,0 +1,5 @@
+import WirkungCleanXorSBoxes.Ascon
+import WirkungCleanXorSBoxes.KeccakChi5
+import WirkungCleanXorSBoxes.Present
+import WirkungCleanXorSBoxes.Prince
+import WirkungCleanXorSBoxes.AESGF16

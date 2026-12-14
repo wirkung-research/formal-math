@@ -1,0 +1,6 @@
+name = "wirkung_exact_stabilizer_rank_t5_t6"
+version = "0.1.0"
+defaultTargets = ["WirkungExactStabilizerRankT5T6"]
+
+[[lean_lib]]
+name = "WirkungExactStabilizerRankT5T6"

@@ -1,0 +1,5 @@
+name = "wirkung_stabilizer_rank_t4"
+defaultTargets = ["WirkungStabilizerRankT4"]
+
+[[lean_lib]]
+name = "WirkungStabilizerRankT4"
