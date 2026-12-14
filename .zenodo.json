@@ -1,0 +1,46 @@
+{
+  "title": "formal-math (v1.0.0 Clean-Room Archive): Constructive Lean 4.36.0 Init-Core Verification Corpus (17 Packages, 33,906 Declarations, 17,918 Theorems)",
+  "upload_type": "dataset",
+  "version": "1.0.0",
+  "publication_date": "2026-12-14",
+  "access_right": "open",
+  "license": "polyform-noncommercial-1.0.0",
+  "creators": [
+    {
+      "name": "Foss, David Tom",
+      "affiliation": "Wirkung Inc.",
+      "orcid": "0009-0004-0289-7154"
+    }
+  ],
+  "description": "Seventeen standalone constructive Lean 4.36.0 verification packages built on Lean's core Init foundation (431 source files, 145,775 lines, 33,906 declarations, 17,918 theorems, 292 #print axioms audits, zero sorry, zero admit, zero custom axioms, zero Classical.choice, zero Mathlib). Covers stabilizer rank lower and exact bounds (T3-T6), Kochen-Specker minimum-31 uniqueness, <4,4,4> matrix-multiplication lift obstructions, binary and ternary QECC/EAQECC records, clean-XOR/unitary AES and ARX circuits, constructive RUP/LRAT checkers, Kagome rational SOS bounds, Horner polynomial norms, and zero-axiom phase-seam transport, all verified under lake build, leanchecker --fresh, and leanchecker-paranoid --fresh (SHA-256 Merkle root d96acba19b3f661c82b00a059d8d5e484673c5eaa871114e1c9882f0a7bfd508). Companion monograph preprint DOI: https://doi.org/10.5281/zenodo.25182398. GitHub: https://github.com/wirkung-research/formal-math | Hugging Face: https://huggingface.co/datasets/wirkung/formal-math. License: PolyForm Noncommercial License 1.0.0 (polyform-noncommercial-1.0.0). Commercial licensing: david@wirku.ng.",
+  "keywords": [
+    "Lean 4.36.0",
+    "formal mathematics",
+    "kernel replay",
+    "leanchecker-paranoid",
+    "stabilizer rank",
+    "quantum error correction",
+    "exact certificates",
+    "Wirkung Inc."
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25182398",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/wirkung-research/formal-math/tree/v1.0.0",
+      "relation": "isIdenticalTo",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/wirkung/formal-math",
+      "relation": "isIdenticalTo",
+      "resource_type": "dataset",
+      "scheme": "url"
+    }
+  ]
+}

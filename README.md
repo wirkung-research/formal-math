@@ -11,6 +11,8 @@ license_link: LICENSE
 **Contact / Commercial Licensing:** `david@wirku.ng`  
 **License:** `PolyForm-Noncommercial-1.0.0` (see [`LICENSE`](LICENSE))  
 **Monograph:** [`paper/Wirkung-Formal-Math.pdf`](paper/Wirkung-Formal-Math.pdf) (`16` pages, `5` standalone TikZ vector figures)  
+**Zenodo Preprint DOI (CERN):** [`10.5281/zenodo.25182398`](https://doi.org/10.5281/zenodo.25182398)  
+**Zenodo Archive DOI (CERN):** [`10.5281/zenodo.25182400`](https://doi.org/10.5281/zenodo.25182400)
 **Authoritative Inventory:** [`CATALOG.json`](CATALOG.json) (`431` `.lean` files, `33,906` declarations, `17,918` theorems, `292` `#print axioms` audits, Merkle root `d96acba19b3f661c82b00a059d8d5e484673c5eaa871114e1c9882f0a7bfd508`)
 
 `formal-math` consolidates **17 standalone Lean `v4.36.0` packages** built on Lean's core `Init` foundation (with `TR03`'s Ascon and Keccak-$\chi_5$ modules additionally importing Lean's bundled `Std` module; zero Mathlib, zero external Lake dependencies, zero `sorry`, zero `admit`, zero custom `axiom`, zero `native_decide`, and zero `Classical.choice`). Every package passes `lake build`, `#print axioms` verification, `leanchecker --fresh`, and `leanchecker-paranoid --fresh`.
