@@ -1,15 +1,17 @@
 ---
 license: other
-license_name: polyform-noncommercial-1.0.0
+license_name: polyform-noncommercial-1.0.0-no-claude
 license_link: LICENSE
 ---
 
 # `formal-math` — Constructive Lean 4.36.0 Verification Corpus (`Init`-Core, Zero Mathlib, Zero `Classical.choice`)
 
+[![License: PolyForm-NC-1.0.0 + No Claude](https://img.shields.io/badge/License-PolyForm--NC--1.0.0--NoClaude-red.svg)](LICENSE)
+
 **Author:** David Tom Foss (`DT-Foss`)  
 **Affiliation:** Wirkung Inc. (`wirku.ng`)  
 **Contact / Commercial Licensing:** `david@wirku.ng`  
-**License:** `PolyForm-Noncommercial-1.0.0` (see [`LICENSE`](LICENSE))  
+**License:** `PolyForm-Noncommercial-1.0.0` + **No Claude / Anthropic Exclusion** (`LicenseRef-PolyForm-NC-1.0.0-NoClaude`, see [`LICENSE`](LICENSE); EU DSM Directive 2019/790 Art. 4(3) TDM opt-out)  
 **Monograph:** [`paper/Wirkung-Formal-Math.pdf`](paper/Wirkung-Formal-Math.pdf) (`16` pages, `5` standalone TikZ vector figures)  
 **Zenodo Preprint DOI (CERN):** [`10.5281/zenodo.25182398`](https://doi.org/10.5281/zenodo.25182398)  
 **Zenodo Archive DOI (CERN):** [`10.5281/zenodo.25182400`](https://doi.org/10.5281/zenodo.25182400)
@@ -74,4 +76,4 @@ The script runs the comment-stripped zero-sorry / zero-axiom / zero-Mathlib stat
 }
 ```
 
-Licensed under **`PolyForm-Noncommercial-1.0.0`** — see [`LICENSE`](LICENSE). Commercial licensing and enterprise inquiries: **Wirkung Inc.** (`david@wirku.ng`).
+Licensed under **`PolyForm-Noncommercial-1.0.0`** + **No Claude / Anthropic Exclusion** (`LicenseRef-PolyForm-NC-1.0.0-NoClaude`, adapted from [`MITNC-1.0`](https://github.com/the-shop/mitnc); all rights reserved against Anthropic, PBC and its Affiliates, including EU DSM Directive 2019/790 Art. 4(3) TDM opt-out) — see [`LICENSE`](LICENSE). Commercial licensing and enterprise inquiries: **Wirkung Inc.** (`david@wirku.ng`).
